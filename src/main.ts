@@ -46,6 +46,7 @@ function afterPrice() {
   }
   renderMarkets();
   if (S.tabNow === "perps") renderPerps();
+  assertTabState();
 }
 
 /* ---------------- markets ---------------- */
@@ -111,17 +112,26 @@ function renderMarkets() {
       <div class="mres">${esc(kind)}</div>
       ${m.txUrl ? `<a href="${m.txUrl}" class="commit-link" target="_blank">sig: ${m.txUrl.slice(0, 12)}…</a>` : ""}
       ${m.vaultUrl ? `<a href="${m.vaultUrl}" class="commit-link" target="_blank">vault: ${m.vaultUrl.slice(0, 10)}…</a>` : ""}
+      <div class="mcard-actions">
+        <button class="btn btn-yes yes-btn-btn">YES</button>
+        <button class="btn btn-no no-btn-btn">NO</button>
+      </div>
     </div>`;
   }).join("");
   host.querySelectorAll(".mcard").forEach((c) => {
-    c.onclick = () => {
-      const mid = (c as HTMLElement).dataset.mid!;
-      const mkt = S.markets.find((x) => x.id === mid);
-      if (!mkt || mkt.resolved || mkt.lockSig) return;
-      S.selected = mkt;
-      ui.openStakeModal(mkt, Math.round(mkt.basisBar * 100));
-    };
+    const mid = (c as HTMLElement).dataset.mid!;
+    const mkt = S.markets.find((x) => x.id === mid);
+    if (!mkt) return;
+    const yes = c.querySelector(".yes-btn-btn") as HTMLButtonElement | null;
+    const no = c.querySelector(".no-btn-btn") as HTMLButtonElement | null;
+    const openYes = () => { S.selected = mkt; (ui as any).openStakeModal(mkt, "YES"); };
+    const openNo  = () => { S.selected = mkt; (ui as any).openStakeModal(mkt, "NO"); };
+    if (yes) yes.onclick = (e) => { e.stopPropagation(); openYes(); };
+    if (no)  no.onclick  = (e) => { e.stopPropagation(); openNo(); };
+    c.onclick = () => { if (!mkt.resolved && !mkt.lockSig) { S.selected = mkt; (ui as any).openStakeModal(mkt, "YES"); } };
   });
+  // Defensive: ensure the currently-active panel stays active after innerHTML rewrite
+  assertTabState();
 }
 
 function resolveDue() {
@@ -213,11 +223,27 @@ function renderPerps() {
 /* ---------------- tabs ---------------- */
 function setTab(name: string) {
   S.tabNow = name;
-  document.getElementById("tab-" + name)?.classList.add("active");
-  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-  document.getElementById("tab-" + name + "-panel")?.classList.add("active");
+  // Tab buttons
+  document.querySelectorAll(".tab").forEach((t) =>
+    t.classList.toggle("active", (t as HTMLElement).dataset.tab === name)
+  );
+  // Panels
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    const panelName = p!.id.replace("tab-", "").replace("-panel", "");
+    p!.classList.toggle("active", panelName === name);
+  });
   if (name === "perps") renderPerps();
   if (name === "predict") renderMarkets();
+}
+
+// Reset a panel to its correct active/inactive state.
+// Called defensively after any render that doesn't touch a panel's classes.
+function assertTabState() {
+  const name = S.tabNow;
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    const panelName = p!.id.replace("tab-", "").replace("-panel", "");
+    p!.classList.toggle("active", panelName === name);
+  });
 }
 
 /* ---------------- wallet ---------------- */
@@ -295,6 +321,12 @@ function boot() {
       b.classList.add("on");
       S.sizeSol = parseFloat((b as HTMLButtonElement).dataset.v);
     });
+
+    // Wire the stake-modal confirm button into doStake
+    (window as any).onStakeConfirm = (mkt: any, outcome: "YES" | "NO") => {
+      S.selected = mkt;
+      doStake(outcome);
+    };
 
     renderMarkets();
     afterPrice();

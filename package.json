@@ -14,5 +14,8 @@
   "dependencies": {
     "@solana/web3.js": "^3.2.1",
     "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }

@@ -164,5 +164,32 @@
       <div id="loading-msg"></div>
     </div>
   </div>
+
+  <!-- Stake confirmation modal -->
+  <div id="ask-modal" class="ask-modal" hidden>
+    <div class="ask-modal-box">
+      <div class="ask-modal-title">Confirm Stake</div>
+      <div class="ask-modal-q" id="ask-modal-question"></div>
+      <div class="ask-modal-row">
+        <span class="ask-modal-label">Outcome</span>
+        <span class="ask-modal-val" id="ask-modal-outcome">—</span>
+      </div>
+      <div class="ask-modal-row">
+        <span class="ask-modal-label">Stake</span>
+        <span class="ask-modal-val" id="ask-modal-stake">—</span>
+      </div>
+      <div class="ask-modal-row">
+        <span class="ask-modal-label">Entry</span>
+        <span class="ask-modal-val" id="ask-modal-entry">—</span>
+      </div>
+      <div class="ask-modal-note">
+        On confirm, a VAULT account is opened on devnet. The on-chain balance is the stake.
+      </div>
+      <div class="ask-modal-actions">
+        <button class="btn btn-ghost" id="ask-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="ask-modal-confirm">Confirm Stake</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

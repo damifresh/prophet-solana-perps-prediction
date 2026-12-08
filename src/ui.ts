@@ -181,35 +181,40 @@ export const ui = {
     const now = Date.now();
     host.innerHTML = markets.map((m) => {
       const yesP = Math.round(m.p * 100);
-      const delta = m.priceUSD - m.entryUSD;
-      const cls = delta >= 0 ? "up" : "down";
-      const tText = m.resolved ? (m.won ? "RESOLVED · " : "RESOLVED · ") + (m.won ? "WON " : "LOST ") + fmtSol(m.payoutSol ?? 0)
-        : m.lockSig ? "ON-CHAIN · " + (m.lockSig ? m.lockSig.slice(0, 6) + "…" : "") : "AI · " + (m.reasoning ? m.reasoning.slice(0, 30) + "…" : "");
       return `<div class="mcard ${m.resolved ? (m.won ? "win" : "loss") : m.lockSig ? "locked" : ""}" data-mid="${m.id}">
         <div class="mtitle">${esc(m.question)}</div>
         <div class="mmeta">
           <span>${fmtTime(m.resolveAt - now)}</span>
-          <span>SOL $${m.priceUSD.toFixed(2)} ${delta >= 0 ? "▲" : "▼"}</span>
+          <span>SOL $${m.priceUSD.toFixed(2)}</span>
           <span>target ${m.target >= m.entryUSD ? ">" : "<"} $${m.target.toFixed(2)}</span>
           <span>stake ${m.stakeSol.toFixed(2)} SOL</span>
         </div>
         <div class="basis-bar"><span class="yes" style="width:${yesP}%"></span><span class="no" style="width:${100 - yesP}%"></span></div>
-        <div class="mres ${cls}">${esc(tText)}</div>
+        <div class="mres">AI · ${yesP}% base</div>
         ${m.txUrl ? `<a class="commit-link" href="${m.txUrl}" target="_blank" rel="noopener">signature: ${esc(m.txUrl.slice(0, 12) + "…")}</a>` : ""}
         ${m.vaultUrl ? `<a class="commit-link" href="${m.vaultUrl}" target="_blank" rel="noopener">vault: ${esc(m.vaultUrl.slice(0, 12) + "…")}</a>` : ""}
+        <div class="mcard-actions">
+          <button class="btn btn-yes yes-btn-btn">YES</button>
+          <button class="btn btn-no no-btn-btn">NO</button>
+        </div>
       </div>`;
     }).join("");
     host.querySelectorAll(".mcard").forEach((c) => {
       const id = (c as HTMLElement).dataset.mid!;
-      (c as HTMLElement).onclick = () => {
-        const mkt = markets.find((x) => x.id === id);
-        if (!mkt) return;
-        const yes = document.querySelector(`.mcard[data-mid="${id}"] .yes-btn-btn`) as HTMLButtonElement | null;
-        const no = document.querySelector(`.mcard[data-mid="${id}"] .no-btn-btn`) as HTMLButtonElement | null;
-        if (yes) yes.onclick = () => window.onStakeYes(id, mkt);
-        if (no) no.onclick = () => window.onStakeNo(id, mkt);
-      };
+      const mkt = markets.find((x) => x.id === id);
+      if (!mkt) return;
+      const yes = c.querySelector(".yes-btn-btn") as HTMLButtonElement | null;
+      const no = c.querySelector(".no-btn-btn") as HTMLButtonElement | null;
+      if (yes) yes.onclick = () => openStakeModal(mkt, "YES");
+      if (no) no.onclick = () => openStakeModal(mkt, "NO");
     });
+  },
+  openStakeModal(mkt: any, outcome: "YES" | "NO"): void {
+    openStakeModal(mkt, outcome);
+  },
+  closeStakeModal() {
+    const el = q("ask-modal") as HTMLDivElement | null;
+    if (el) el.hidden = true;
   },
   openPositionLink(link: string | null) {
     if (!link) return;
@@ -231,4 +236,40 @@ export function showAskModal(outcome: "YES" | "NO", stakeSol: number, entry: num
   document.getElementById("ask-modal-outcome")!.textContent = outcome;
   document.getElementById("ask-modal-stake")!.textContent = fmtSol(stakeSol);
   document.getElementById("ask-modal-entry")!.textContent = "$" + entry.toFixed(2);
+}
+
+export function openStakeModal(mkt: any, outcome: "YES" | "NO") {
+  const el = q("ask-modal") as HTMLDivElement | null;
+  if (!el) return;
+  el.hidden = false;
+  const outEl = q("ask-modal-outcome");
+  if (outEl) outEl.textContent = outcome;
+  const stakeEl = q("ask-modal-stake");
+  if (stakeEl) stakeEl.textContent = fmtSol(mkt.stakeSol);
+  const entryEl = q("ask-modal-entry");
+  if (entryEl) {
+    const entryVal = mkt.entryPriceUSD ?? mkt.entryUSD ?? 0;
+    entryEl.textContent = entryVal ? "$" + entryVal.toFixed(2) : "—";
+  }
+  const qEl = q("ask-modal-question");
+  if (qEl) qEl.textContent = mkt.question;
+  // wire the confirm / cancel buttons
+  const confirmBtn = q("ask-modal-confirm") as HTMLButtonElement | null;
+  const cancelBtn = q("ask-modal-cancel") as HTMLButtonElement | null;
+  if (confirmBtn) {
+    confirmBtn.onclick = () => {
+      el.hidden = true;
+      if (typeof window.onStakeConfirm === "function") {
+        window.onStakeConfirm(mkt, outcome);
+      }
+    };
+  }
+  if (cancelBtn) {
+    cancelBtn.onclick = () => { el.hidden = true; };
+  }
+}
+
+export function closeAskModal() {
+  const el = q("ask-modal") as HTMLDivElement | null;
+  if (el) el.hidden = true;
 }
