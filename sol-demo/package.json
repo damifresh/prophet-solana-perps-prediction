@@ -1,0 +1,20 @@
+{
+  "name": "sol-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-custody Solana devnet wallet demo — PDA-tagged system-program tx, simulated and (optionally) posted on-devnet.",
+  "scripts": {
+    "start": "node sol-demo.js",
+    "send": "node sol-demo.js --send",
+    "typecheck": "npx --yes -p typescript tsc --noEmit",
+    "verify:help": "node verify.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {}
+}

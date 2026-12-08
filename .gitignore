@@ -1,0 +1,9 @@
+# node_modules and local build artefacts
+node_modules/
+bundle.js
+tmp/
+*.log
+.env*
+! .env.example
+dist/
+out/

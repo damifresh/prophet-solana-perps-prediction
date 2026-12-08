@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>PROPHET — AI Prediction Markets on Solana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-glyph">▲</span>
+        <div class="brand-text">
+          <b>PROPHET</b>
+          <span>AI&#8209;Prediction&#8209;Markets · Solana</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="predict">🔮 Predict</button>
+        <button class="tab" data-tab="perps">⚡ Perps</button>
+        <button class="tab" data-tab="how">📜 How it works</button>
+      </nav>
+
+      <div class="wallet">
+        <div id="sol-price" class="price">SOL $<span id="sol-price-val">–</span></div>
+        <button id="connect-btn" class="connect">Connect Wallet</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ PREDICT TAB ============ -->
+      <section id="tab-predict" class="tab-panel active">
+        <div class="hero">
+          <h1>Ask anything.<br />Bet the outcome.<br /><span class="grad">AI resolves. You settle on&#8209;chain.</span></h1>
+          <p class="lede">
+            PROPHET is a Solana prediction market where an AI oracle proposes the
+            answer, <b>you stake SOL on binary YES/NO markets</b>, and every position is
+            committed to the Solana blockchain as a Solscan‑viewable on‑chain record.
+          </p>
+          <div class="cta-row">
+            <a id="quickstart-link" class="cta" href="#">▶ Start with a market</a>
+            <span class="cta-note" id="quickstart-note">e.g. “Will SOL close above $60 tomorrow?”</span>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card market-cards-wrap">
+            <div class="section-head">
+              <h3>Live markets</h3>
+              <button id="refresh-markets" class="ghost-link">↻ refresh</button>
+            </div>
+            <div id="market-list" class="market-list">
+              <div class="empty">Loading live markets…</div>
+            </div>
+          </div>
+
+          <div class="card ask-card">
+            <div class="section-head"><h3>Create a market in plain English</h3></div>
+            <textarea id="ask-input" rows="3" placeholder="Will SOL close above $60 by end of day? Will BTC touch $150k this week? Will the Fed cut rates in March?"></textarea>
+            <div class="market-meta">
+              <label>
+                <span>Stake (devnet SOL)</span>
+                <div class="seg" id="stake-seg">
+                  <button data-v="0.02" class="on">0.02</button>
+                  <button data-v="0.05">0.05</button>
+                  <button data-v="0.10">0.10</button>
+                </div>
+              </label>
+              <label>
+                <span>Resolution window</span>
+                <select id="tf-sel">
+                  <option value="5m">Next 5 minutes</option>
+                  <option value="1h" selected>Next 1 hour</option>
+                  <option value="1d">Next 24 hours</option>
+                </select>
+              </label>
+            </div>
+            <button id="generate-market" class="cta big">⚡ Generate market (AI proposes outcome)</button>
+            <div id="ai-readout" class="ai-readout" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PERPS TAB ============ -->
+      <section id="tab-perps" class="tab-panel">
+        <div class="perps-head">
+          <h2>Perps terminal</h2>
+          <p class="lede">Client‑side engine with a real margin + liquidation model on live SOL price. Trade long/short, watch your position accrue P&L, and get liquidated the way a real perp would. (Engine demo; on‑chain settlement via the <b>Predict</b> tab.)</p>
+        </div>
+        <div class="grid2 wide">
+          <div class="card order-card">
+            <div class="section-head"><h3>SOL/USD · Mock Order Book</h3></div>
+            <div id="book" class="book"></div>
+            <div class="trade-ctrl">
+              <div class="side-seg" id="side-seg">
+                <button data-side="LONG" class="on">LONG / Buy</button>
+                <button data-side="SHORT">SHORT / Sell</button>
+              </div>
+              <label class="fsize"><span>Size (SOL)</span>
+                <div class="seg" id="fsize-seg">
+                  <button data-v="0.20" class="on">0.2</button>
+                  <button data-v="0.50">0.5</button>
+                  <button data-v="1.00">1.0</button>
+                </div>
+              </label>
+              <button id="trade-btn" class="cta big trade">OPEN</button>
+              <div class="trade-status" id="trade-status"></div>
+            </div>
+          </div>
+
+          <div class="card pos-card">
+            <div class="section-head"><h3>Your positions</h3><button id="perps-airdrop" class="ghost-link">◍ Airdrop 0.5 SOL</button></div>
+            <div id="perps-positions" class="pos-list"><div class="empty">No open positions. Open a trade on the left →</div></div>
+            <div class="perps-stats" id="perps-stats">
+              <div><span>PnL (unrealized)</span><b id="pnl-val">$0.00</b></div>
+              <div><span>Liquidation price</span><b id="liq-val">–</b></div>
+              <div><span>Est. account</span><b id="acct-val">–</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HOW Tab ============ -->
+      <section id="tab-how" class="tab-panel">
+        <div class="card how-card">
+          <h2>How PROPHET works</h2>
+          <ol class="how-list">
+            <li><b>Ask a question</b> in plain English → the AI oracle proposes a binary outcome, an odds (price) and the price move that settles it.</li>
+            <li><b>Stake SOL</b> on YES or NO. Every open position is committed to the <b>Solana blockchain</b> as a Solscan‑viewable record (a LAMPORTS→DATA on‑chain write) — the “resolution oracle” block.</li>
+            <li><b>Wait for resolution.</b> The market resolves against the live SOL price at the deadline (or for agent markets, against a verifiable external signal the AI proposes).</li>
+            <li><b>Win the pool.</b> Correct outcomes are paid out from the opposing side. Your P&L is realized on‑chain concept and live in the account.</li>
+          </ol>
+          <h3>Why Solana</h3>
+          <ul>
+            <li>Sub‑cent fees + ~400ms finality = high‑frequency question markets nobody else can do cheaply.</li>
+            <li>Client‑side LAMPORTS→DATA settlement = no custom program, no central oracle to trust.</li>
+            <li>The AI is the <b>market maker</b>, the chain is the <b>settlement layer</b> — a design that scales to any binary question.</li>
+          </ul>
+          <h3>Built for the hackathon</h3>
+          <p>All new features in this build during the window: AI market generation, on‑chain commit, live‑price resolution engine, a perp margin/liquidation terminal and the full UI. Open‑source: MIT. Built during the <i>Perps &amp; Prediction Markets</i> hackathon window.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>PROPHET · Solana prediction markets &amp; perps</span>
+      <span>Devnet demo · test SOL only · no real funds at risk</span>
+    </footer>
+  </div>
+
+  <!-- Phantom + bundle -->
+  <script src="https://static.phantom.app/2.0/loader.js"></script>
+  <script type="module" src="bundle.js"></script>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="loading-overlay" class="loading-overlay" hidden>
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div id="loading-msg"></div>
+    </div>
+  </div>
+</body>
+</html>
